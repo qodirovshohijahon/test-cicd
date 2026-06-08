@@ -6,6 +6,21 @@ on:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
+  workflow_dispatch:         # GitHub UI'dan 'Run workflow' tugmasi
+    inputs:                   # Foydalanuvchi kiritadigan ma'lumotlar
+      environment:
+        description: 'Deploy muhiti'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - production
+          - development
+      debug_mode:
+        description: 'Debug rejimida ishlatish?'
+        type: boolean
+        default: false
 
 # 2. Define the jobs
 jobs:
@@ -25,7 +40,10 @@ jobs:
 
     # 5. Install dependencies
     - name: Output
-      run: echo "Goooo"
+      run: |
+        echo "Goooo"
+        echo 'Build boshlanmoqda...'
+        echo 'Hammasi muvaffaqiyatli!'
 
   # deploy:
   #   runs-on: ubuntu-latest
