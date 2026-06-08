@@ -6,11 +6,26 @@ on:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
+  workflow_dispatch:         # GitHub UI'dan 'Run workflow' tugmasi
+    inputs:                   # Foydalanuvchi kiritadigan ma'lumotlar
+      environment:
+        description: 'Deploy muhiti'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - production
+          - development
+      debug_mode:
+        description: 'Debug rejimida ishlatish?'
+        type: boolean
+        default: false
 
 # 2. Define the jobs
 jobs:
   build-and-test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     steps:
     # 3. Checkout repository code
@@ -25,8 +40,17 @@ jobs:
 
     # 5. Install dependencies
     - name: Output
-      run: echo "Goooo"
+      run: |
+        echo "Goooo"
+        echo 'Build boshlanmoqda...'
+        echo 'Hammasi muvaffaqiyatli!'
 
+    - name: Secretni chaqirish
+      env:
+        SERVER_IP: ${{ secrets.SERVER_IP }}
+      run: |
+        echo "Connecting using the secured password..."
+        curl $SERVER_IP
   # deploy:
   #   runs-on: ubuntu-latest
   #   needs: build-and-test  # Only runs after build-and-test passes
