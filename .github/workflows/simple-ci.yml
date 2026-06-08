@@ -51,6 +51,22 @@ jobs:
       run: |
         echo "Connecting using the secured password..."
         curl $SERVER_IP
+
+    - name: Install sshpass and rsync
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y sshpass rsync
+
+    - name: Configure SSH Known Hosts
+      run: |
+        mkdir -p ~/.ssh
+        ssh-keyscan -H ${{ secrets.SERVER_IP }} >> ~/.ssh/known_hosts
+
+    - name: Sync Files via Rsync
+      env:
+        SSHPASS: ${{ secrets.SSH_PASSWORD }}
+      run: |
+        sshpass -e rsync -avz --delete ./ ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/home/devops/cicd/        
   # deploy:
   #   runs-on: ubuntu-latest
   #   needs: build-and-test  # Only runs after build-and-test passes
